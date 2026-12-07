@@ -52,3 +52,69 @@ rex.bind("ctrl+a>alt+right", "pane.resize", { direction = "right", amount = 5 })
 
 -- Ported from ~/.config/zsh/scripts/tmux.zsh -------------------------------
 
+
+-- Ported from ~/.config/zsh/scripts/tmux.zsh -------------------------------
+
+-- tmux_new (tmux.keybinds.conf:22, alt+n): pick a directory under ~/work or
+-- ~/personal, then switch to the session named after it, creating it if needed.
+-- Session name is <git-toplevel>-<dir> inside a repo, else <dir>.
+local FD = "/opt/homebrew/bin/fd"
+local GIT = "/usr/bin/git"
+local EXCLUDE = { "node_modules", ".git", "target", "dist", "build", "__pycache__",
+  "venv", ".venv", ".terraform", ".cache", ".local", ".cargo", ".rustup", ".nvm",
+  ".asdf", ".pyenv", ".rbenv", "Library" }
+
+local function basename(p) return (p:gsub("/+$", ""):match("([^/]+)$")) end
+
+rex.action{
+  name = "session_from_dir",
+  title = "New Session from Directory…",
+  run = function(ctx, args)
+    local home = os.getenv("HOME")
+    local argv = { FD, ".", "--type", "d", "--max-depth", "4", "--absolute-path" }
+    for _, e in ipairs(EXCLUDE) do argv[#argv + 1] = "-E"; argv[#argv + 1] = e end
+    argv[#argv + 1] = home .. "/work"
+    argv[#argv + 1] = home .. "/personal"
+    local r = rex.exec(argv, { timeout = 15 })
+    if not r or r.stdout == "" then return end
+
+    local items = {}
+    for line in r.stdout:gmatch("[^\n]+") do
+      if #items >= 2000 then break end
+      local dir = line:gsub("/+$", "")
+      items[#items + 1] = { id = dir, title = (dir:gsub("^" .. home:gsub("%p", "%%%0"), "~")) }
+    end
+
+    local dir = rex.ui.pick{ title = "New session from directory", items = items }
+    if not dir then return end
+
+    local name = basename(dir)
+    local top = rex.exec({ GIT, "-C", dir, "rev-parse", "--show-toplevel" })
+    if top and top.ok and top.stdout ~= "" then
+      name = basename((top.stdout:gsub("%s+$", ""))) .. "-" .. name
+    end
+
+    local list = rex.call("session.list") or { sessions = {} }
+    for _, s in ipairs(list.sessions or {}) do
+      if s.label == name then
+        rex.client.queue("session.select", { session_id = s.session_id })
+        return
+      end
+    end
+
+    local created, err = rex.call("session.create", {
+      label = name,
+      initial_windows = { {
+        layout = { block = { flavor = "com.superlogical.terminal.shell", options = { cwd = dir } } },
+      } },
+    })
+    if not created then error("could not create session: " .. tostring(err)) end
+    rex.client.queue("session.select", { session_id = created.session_id })
+  end,
+}
+rex.bind("alt+n", "session_from_dir")
+
+-- tmux_switch (tmux.keybinds.conf:21, ctrl+space): Rex's own session picker
+-- already fuzzy-finds and switches sessions.
+rex.bind("ctrl+space", "session.switch")
+
