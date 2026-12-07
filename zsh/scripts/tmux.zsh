@@ -3,12 +3,13 @@
 function tmx() {
 	typeset -A sessions
 
-	sessions[global]=~/work/stack/
-	sessions[travel]=~/work/stack/services/travel/
-	sessions[lavender]=~/work/stack/services/travel/lavender/
-	sessions[rates-manager]=~/work/stack/services/rates-manager/
-	sessions[tool]=~/work/stack/tool/
+	sessions[global]=~/work/stack/master/
+	sessions[travel]=~/work/stack/master/services/travel/
+	sessions[travel]=~/work/stack/master/services/travel/lavender/
+	sessions[rates-manager]=~/work/stack/master/services/rates-manager/
+
 	sessions[scratch_pad]=~/work/scratch_pad/
+
 	sessions[config]=~/.config/
 
 	# create sessions, and on each create a vim and zsh window
@@ -30,15 +31,22 @@ function tmx() {
 # fuzzy find across subdirs in ~/work and ~/personal
 # create new session with the same name as selected directory
 function tmux_new() {
-	local directories=(~/work ~/personal) # make more dynamic? Maybe ~/ with some smart excludes
-	local selected_dir=$(fd ".*" --type d $directories | sed "s|$HOME/|~/|g" | fzf)
+	local exclude="node_modules|.git|target|dist|build|__pycache__|venv|.venv|.terraform|.terraform.d|.cache|.local|.cargo|.rustup|.nvm|.asdf|.pyenv|.rbenv|Library"
+	local selected_dir=$(fd ".*" --type d ~/ -E "$exclude" | sed "s|$HOME/|~/|g" | fzf)
 	selected_dir=${selected_dir/\~/$HOME}
+	# get git worktree, if any, for the selected directory
+	worktree=$(git -C "$selected_dir" rev-parse --show-toplevel 2>/dev/null)
 
 	if [ -z "$selected_dir" ]; then
 		return 0
 	fi
 
-	local session_name=$(basename "$selected_dir")
+	# prepend worktree to session name if it exists
+	if [ -n "$worktree" ]; then
+		session_name=$(basename "$worktree")-$(basename "$selected_dir")
+	else
+		session_name=$(basename "$selected_dir")
+	fi
 	
 	# check for exact match (-t=)
 	if tmux has-session -t="$session_name" 2>/dev/null; then
@@ -60,9 +68,9 @@ function tmux_new() {
 # if we're attached already, switch to selection
 # otherwise, attach to selection
 function tmux_switch() {
-	sessions=$(tmux list-sessions -F '#S')
 	current=$(tmux display-message -p '#S')
-	target=$(echo "$sessions" | rg --invert-match "${current}" | fzf --reverse)
+	sessions=$(tmux list-sessions -F '#S'| grep -v "^$current$")
+	target=$(echo "$sessions" | fzf --reverse)
 
 	# if we didn't select anything, exit
 	if [[ -z "$target" ]]; then
