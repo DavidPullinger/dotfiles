@@ -1,7 +1,8 @@
 window-padding-y = 0
+window-padding-color = extend
 macos-option-as-alt = true
 font-size = 18
-theme = GruvboxDarkHard
+theme = cockatoo-dark
 # this causes a blinking line when using vi-mode (eww)
 shell-integration-features = no-cursor
 cursor-style-blink = false
