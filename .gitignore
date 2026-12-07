@@ -5,3 +5,22 @@ zsh/.zsh_history
 zsh/.zcompcache/
 zsh/.zcompdump
 zsh/.zsh_sessions/
+
+# app state, caches and credentials (not config)
+.semgrep/
+.wrangler/
+1Password/
+cagent/
+github-copilot/
+hcp/
+homebrew/
+packer/
+raycast/
+stremio/
+tmp/
+gh/hosts.yml
+composer/vendor/
+composer/.htaccess
+opencode/node_modules/
+opencode/package-lock.json
+opencode/*.headroom-backup
