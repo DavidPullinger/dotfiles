@@ -4,6 +4,7 @@ cask "vlc"
 cask "raycast"
 cask "docker"
 cask "arc" # prefer zen in future
+cask "stremio"
 
 # dev
 cask "1password"

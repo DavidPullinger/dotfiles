@@ -1,3 +1,7 @@
+tap "hashicorp/tap", trusted: true
+tap "koekeishiya/formulae", trusted: true
+tap "lenra-io/tools", trusted: true
+
 brew "git"
 brew "wget"
 brew "htop"
