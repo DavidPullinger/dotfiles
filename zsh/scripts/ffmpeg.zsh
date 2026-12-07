@@ -11,7 +11,7 @@ screenrec() {
     echo "Recording screen... Press Ctrl+C to stop."
 
     # record screen in background
-    ffmpeg -video_size ${WIDTH}x${HEIGHT} -framerate $FPS -f avfoundation -capture_cursor 1 -i $DISPLAY_SOURCE "$VIDEO_PATH" < /dev/null &
+    ffmpeg -video_size ${WIDTH}x${HEIGHT} -framerate $FPS -f avfoundation -capture_cursor 1 -y -i $DISPLAY_SOURCE "$VIDEO_PATH" < /dev/null &
 
     trap 'echo "Stopping recording..."; killall INT ffmpeg;  convert_to_gif' SIGINT
 
@@ -35,5 +35,5 @@ convert_to_gif() {
     echo "GIF saved to $GIF_PATH"
 
     # Clean up temporary video file
-    rm -f "$VIDEO_PATH"
+    # rm -f "$VIDEO_PATH"
 }
