@@ -1,5 +1,16 @@
 [user]
 	name = David Pullinger
 	email = davpullinger@gmail.com
+	signingKey = ~/.ssh/id_rsa.pub
 [push]
 	autoSetupRemote = true
+[commit]
+	gpgSign = true
+[gpg]
+	format = ssh
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
