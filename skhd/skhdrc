@@ -1,24 +1,11 @@
-# some predefined key <-> application mappings
+# app shortcuts: `open -a` focuses the app and macOS switches to its Space
+# space left/right: native macOS "Move left/right a space" (ctrl - left/right)
+
 ## ctrl - /
-ctrl - 0x2C : $XDG_CONFIG_HOME/yabai/scripts/move_to_app.sh ghostty || $XDG_CONFIG_HOME/yabai/scripts/move_to_app.sh Ghostty
+ctrl - 0x2C : open -a Rex
 ## ctrl - "
-ctrl - 0x27 : $XDG_CONFIG_HOME/yabai/scripts/move_to_app.sh Arc
+ctrl - 0x27 : open -a Arc
 ## ctrl - {
-ctrl - 0x21 : $XDG_CONFIG_HOME/yabai/scripts/move_to_app.sh Spotify
-## ctrl - 0
-ctrl - 0x1D : $XDG_CONFIG_HOME/yabai/scripts/move_to_desktop.sh
-
-# toggle window layout between bsp and stack
-## ctrl - =
-ctrl - 0x18 : $XDG_CONFIG_HOME/yabai/scripts/toggle_layout.sh
-
-# moving between windows
-## these need to first determine if the layout is stack/bsp
-alt + shift - left : $XDG_CONFIG_HOME/yabai/scripts/move_to_window.sh "left"
-alt + shift - right : $XDG_CONFIG_HOME/yabai/scripts/move_to_window.sh "right"
-## these are easy - they only apply for bsp
-alt + shift - up : yabai -m window --focus north
-alt + shift - down : yabai -m window --focus south
-
-ctrl - left: yabai -m space --focus prev
-ctrl - right: yabai -m space --focus next
+ctrl - 0x21 : open -a Spotify
+## ctrl - }
+ctrl - 0x1E : open -a Claude
